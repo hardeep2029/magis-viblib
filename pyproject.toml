@@ -9,7 +9,8 @@ description = "Python utilities for vibration spectral analysis"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
-    "scipy>=1.10"
+    "scipy>=1.10",
+    "matplotlib>=3.7"
 ]
 
 [project.optional-dependencies]
