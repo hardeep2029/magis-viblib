@@ -18,6 +18,7 @@ The library is intended to stay separate from experiment-specific notebooks, plo
 - Python 3.10 or newer (recommended)
 - NumPy
 - SciPy
+- Matplotlib
 
 Matplotlib is used in the plotting example but need not be a dependency of the library itself. Jupyter and pandas are optional analysis tools.
 

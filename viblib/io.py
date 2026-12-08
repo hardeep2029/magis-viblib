@@ -10,6 +10,7 @@ from __future__ import annotations
 import numpy as np
 
 
+
 def read_single_column_csv(path: str) -> np.ndarray:
     """
     Read a single-column CSV/text file into a 1D numpy array.
@@ -45,6 +46,35 @@ def read_single_column_csv(path: str) -> np.ndarray:
                     f"Could not parse line {i} of {path} as a number: {raw!r}"
                 )
     return np.asarray(vals, float)
+
+# To read the ASD files generated through the analysis
+def read_asd_csv(
+    path: str,
+    delimiter: str = ",",
+    skiprows: int = 0,
+    frequency_col: int = 0,
+    asd_col: int = 1
+) -> tuple[np.ndarray, np.ndarray]:
+    """
+    Read frequency and ASD values from a CSV file.
+
+    Returns
+    -------
+    f : np.ndarray
+        Frequency array.
+    asd : np.ndarray
+        Amplitude spectral density array.
+    """
+    data = np.loadtxt(
+        path,
+        delimiter=delimiter,
+        skiprows=skiprows,
+        usecols=(frequency_col, asd_col),
+        encoding="utf-8-sig",
+        ndmin=2
+    )
+
+    return data[:, 0], data[:, 1]
 
 
 if __name__ == "__main__":
