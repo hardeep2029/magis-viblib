@@ -2,7 +2,7 @@
 
 [![License: BSD 3-Clause](https://img.shields.io/badge/License-BSD%203--Clause-blue.svg)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
-![Development Status](https://img.shields.io/badge/Status-Alpha-orange)
+![Development Status](https://img.shields.io/badge/Status-Pre--Alpha-orange)
 
 **Scientific Python library for vibration, seismic, and spectral data analysis supporting the MAGIS experiment.**
 
