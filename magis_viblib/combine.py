@@ -11,7 +11,7 @@ from scipy.interpolate import interp1d
 from os import PathLike
 
 from .io import read_asd_csv
-from .compare import align_spectra
+from .spectral import align_spectra
 
 
 def combine_horizontal_asd(f_x: np.ndarray, asd_x: np.ndarray,
