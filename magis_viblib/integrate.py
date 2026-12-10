@@ -1,5 +1,5 @@
 """
-viblib/integrate.py
+magis_viblib/integrate.py
 
 Functions that collapse an ASD down to a scalar (e.g. RMS over a band).
 Pure functions only - no file I/O, no plotting.
