@@ -1,5 +1,5 @@
 """
-viblib/io.py
+magis_viblib/io.py
 
 Functions for loading raw data off disk (CSV readers, etc). Keep this
 module's functions dumb and literal - they just get bytes/text into numpy

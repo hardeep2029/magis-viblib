@@ -8,6 +8,8 @@ from __future__ import annotations
 import numpy as np
 from scipy.integrate import cumulative_trapezoid, trapezoid
 
+from .combine import read_combined_asd_csv
+
 
 def _clean(f, amplitude):
     f = np.asarray(f, dtype=float).ravel()
@@ -67,6 +69,37 @@ def psd_difference(f1, asd1, f2, asd2, **bounds):
     f, x, y = align_spectra(f1, asd1, f2, asd2, **bounds)
     return f, y**2 - x**2
 
+def asd_difference_csv(files1, files2, **bounds):
+    """
+    Compare two ASD measurements loaded from CSV files.
+    
+    Each measurement can consist of a single CSV file or
+    multiple CSV files representing orthogonal components.
+
+    Multiple components are combined in quadrature before
+    computing the signed spectral difference.
+
+    Parameters
+    ----------
+    files1: str, PathLike, or sequence of paths
+        Reference measurement.
+
+    files2: str, PathLike, or sequence of paths
+        Second measurement.
+
+    Returns
+    -------
+    f: np.ndarray
+        Frequency array (Hz) of the aligned spectra.
+    
+    delta_asd: np.ndarray
+        ASD2- ASD1, same units as the input ASDs (e.g., m/s^2/sqrt(Hz)).
+    """
+
+    f1, asd1 = read_combined_asd_csv(files1, **bounds)
+    f2, asd2 = read_combined_asd_csv(files2, **bounds)
+
+    return asd_difference(f1, asd1, f2, asd2, **bounds)
 
 def cumulative_variance_difference(f1, asd1, f2, asd2, **bounds):
     """Cumulative integral of PSD2 - PSD1, using trapezoid integration.

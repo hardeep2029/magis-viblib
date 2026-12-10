@@ -1,5 +1,5 @@
 """
-viblib/combine.py
+magis_viblib/combine.py
 
 Functions that take two or more ASDs and combine them into one ASD-like
 result. Pure functions only (no file I/O, no plotting) so they're easy to
@@ -8,6 +8,10 @@ test and reuse from any script.
 from __future__ import annotations
 import numpy as np
 from scipy.interpolate import interp1d
+from os import PathLike
+
+from .io import read_asd_csv
+from .compare import align_spectra
 
 
 def combine_horizontal_asd(f_x: np.ndarray, asd_x: np.ndarray,
@@ -53,6 +57,100 @@ def combine_horizontal_asd(f_x: np.ndarray, asd_x: np.ndarray,
     asd_h = np.sqrt(ax**2 + ay**2)
     return f_common, asd_h
 
+
+def read_combined_asd_csv(files, fmin=None, fmax=None):
+    """
+    Read and combine ASD measurements in quadrature.
+
+    Parameters
+    ----------
+    files : str, PathLike, or sequence of paths
+        A single CSV file or multiple CSV files representing
+        orthogonal components of a measured quantity.
+
+        All ASDs must have the same physical units.
+
+    fmin : float, optional
+        Lower frequency bound in Hz.
+
+    fmax : float, optional
+        Upper frequency bound in Hz.
+
+    Returns
+    -------
+    f : ndarray
+        Common frequency grid in Hz.
+
+    asd : ndarray
+        Combined amplitude spectral density, in the same
+        units as the input ASDs.
+
+    Notes
+    -----
+    Multiple ASDs are combined according to:
+
+        ASD_total = sqrt(ASD_1**2 + ASD_2**2 + ...)
+
+    Interpolation is performed only within the common
+    frequency range. No extrapolation is performed.
+    """
+
+    # Convert a single file path into a list.
+    if isinstance(files, (str, PathLike)):
+        files = [files]
+    else:
+        files = list(files)
+
+    if not files:
+        raise ValueError("At least one CSV file must be provided.")
+
+    spectra = []
+
+    for file in files:
+        f, asd = read_asd_csv(file)
+
+        f = np.asarray(f, dtype=float)
+        asd = np.asarray(asd, dtype=float)
+
+        if not np.all(np.isfinite(asd)) or np.any(asd < 0):
+            raise ValueError(f"Invalid ASD values in {file}")
+
+        # Reuse existing spectral cleaning and alignment.
+        f, asd, _ = align_spectra(f, asd, f, asd)
+
+        spectra.append((f, asd))
+
+    # Determine the common frequency range.
+    lo = max(f[0] for f, _ in spectra)
+    hi = min(f[-1] for f, _ in spectra)
+
+    if fmin is not None:
+        lo = max(lo, fmin)
+
+    if fmax is not None:
+        hi = min(hi, fmax)
+
+    if hi <= lo:
+        raise ValueError("No nonzero common frequency interval.")
+
+    # Construct a common frequency grid.
+    grid = np.unique(np.concatenate(
+        [
+            np.array([lo, hi]),
+            *[f[(f > lo) & (f < hi)] for f, _ in spectra]
+        ]
+    ))
+
+    # Interpolate each component onto the common grid.
+    components = np.array([
+        np.interp(grid, f, asd)
+        for f, asd in spectra
+    ])
+
+    # Quadrature combination.
+    asd_total = np.hypot.reduce(components, axis=0)
+
+    return grid, asd_total
 
 if __name__ == "__main__":
     # tiny self-test

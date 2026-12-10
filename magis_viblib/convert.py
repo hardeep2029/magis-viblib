@@ -1,5 +1,5 @@
 """
-viblib/convert.py
+magis_viblib/convert.py
 
 Functions that take ONE ASD and reinterpret its units/scale (unlike
 combine.py, which takes two-or-more ASDs and merges them). Pure functions
