@@ -1,6 +1,16 @@
 # MAGIS-viblib
 
-Lightweight Python utilities for vibration spectral analysis. `magis_viblib` provides reusable numerical tools for reading measured spectra, converting and combining spectral quantities, integrating amplitude spectral densities (ASDs), and comparing two measurements.
+MAGIS-viblib is a scientific Python library for vibration, seismic, and spectral data analysis developed to support the Matter-wave Atomic Gradiometer Interferometric Sensor (MAGIS) experiment.
+
+The library provides reusable numerical tools for processing experimental measurements, manipulating spectral quantities, characterizing mechanical systems, and evaluating vibration-induced noise.
+
+Its primary objective is to establish a consistent, reliable, and reproducible framework for experimental vibration analysis while reducing repetitive analysis code across research workflows.
+
+## Design Philosophy
+
+MAGIS-viblib emphasizes physical correctness, numerical accuracy, simplicity, and reproducibility. Its functionality is organized into modular analysis routines that can be readily integrated into Python scripts and Jupyter notebooks.
+
+Although developed in the context of MAGIS, the numerical tools are intended to be sufficiently general for applications in experimental physics, mechanical vibration analysis, seismic measurements, and precision measurement systems.
 
 The library is intended to stay separate from experiment-specific notebooks, plots, and raw data.
 
@@ -119,7 +129,7 @@ Projects/
         └── measurement_after.csv
 ```
 
-Install `magis-viblib` into the same Python environment used by your analysis notebooks. Notebooks, raw measurements, and figures can then remain outside the public library repository.
+Install `viblib` into the same Python environment used by your analysis notebooks. Notebooks, raw measurements, and figures can then remain outside the public library repository.
 
 Changes to your local source files are **not automatically uploaded to GitHub**. Only files you intentionally commit and push are published; use `git status` to review changes before committing.
 
