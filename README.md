@@ -1,6 +1,6 @@
-# viblib
+# MAGIS-viblib
 
-Lightweight Python utilities for vibration spectral analysis. `viblib` provides reusable numerical tools for reading measured spectra, converting and combining spectral quantities, integrating amplitude spectral densities (ASDs), and comparing two measurements.
+Lightweight Python utilities for vibration spectral analysis. `magis_viblib` provides reusable numerical tools for reading measured spectra, converting and combining spectral quantities, integrating amplitude spectral densities (ASDs), and comparing two measurements.
 
 The library is intended to stay separate from experiment-specific notebooks, plots, and raw data.
 
@@ -27,8 +27,8 @@ Matplotlib is used in the plotting example but need not be a dependency of the l
 Clone the repository:
 
 ```bash
-git clone https://github.com/hardeep2029/viblib.git
-cd viblib
+git clone https://github.com/hardeep2029/magis-viblib.git
+cd magis-viblib
 ```
 
 If the repository has a `pyproject.toml` defining the package, install it in editable mode:
@@ -66,8 +66,8 @@ From an analysis notebook or script, using the proposed API:
 
 ```python
 import matplotlib.pyplot as plt
-from viblib.io import read_asd_csv
-from viblib.compare import asd_difference
+from magis_viblib.io import read_asd_csv
+from magis_viblib.compare import asd_difference
 
 f1, asd1 = read_asd_csv("measurement_before.csv")
 f2, asd2 = read_asd_csv("measurement_after.csv")
@@ -111,7 +111,7 @@ A useful local layout is:
 
 ```text
 Projects/
-├── viblib/                 # Reusable library / Git repository
+├── magis-viblib/                 # Reusable library / Git repository
 └── Vibration_Analysis/     # Private experimental work
     └── experiment_1/
         ├── analysis.ipynb
@@ -119,7 +119,7 @@ Projects/
         └── measurement_after.csv
 ```
 
-Install `viblib` into the same Python environment used by your analysis notebooks. Notebooks, raw measurements, and figures can then remain outside the public library repository.
+Install `magis-viblib` into the same Python environment used by your analysis notebooks. Notebooks, raw measurements, and figures can then remain outside the public library repository.
 
 Changes to your local source files are **not automatically uploaded to GitHub**. Only files you intentionally commit and push are published; use `git status` to review changes before committing.
 

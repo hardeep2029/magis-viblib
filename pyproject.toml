@@ -3,9 +3,9 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "viblib"
+name = "magis-viblib"
 version = "0.1.0"
-description = "Python utilities for vibration spectral analysis"
+description = "Python utilities for MAGIS related vibration spectral analysis"
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",
@@ -19,4 +19,4 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["viblib"]
+packages = ["magis_viblib"]

@@ -3,3 +3,15 @@ venv/
 __pycache__/
 *.pyc
 .env
+
+
+# Python packaging
+*.egg-info/
+build/
+dist/
+
+# Testing
+.pytest_cache/
+
+# Jupytr
+.ipynb_checkpoints/
