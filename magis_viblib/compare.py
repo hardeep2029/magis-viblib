@@ -18,18 +18,7 @@ def asd_difference(f1, a1, f2, a2, **bounds):
     f, x, y = align_spectra(f1, a1, f2, a2, **bounds)
     return f, y - x
 
-
-def psd_difference(f1, asd1, f2, asd2, **bounds):
-    """Pointwise PSD difference from two ASDs (second minus first).
-
-    Units are (signal unit)^2/Hz when inputs are signal unit/sqrt(Hz).
-    For transfer-function magnitudes, this instead gives a squared-magnitude
-    difference, NOT a physical PSD.
-    """
-    f, x, y = align_spectra(f1, asd1, f2, asd2, **bounds)
-    return f, y**2 - x**2
-
-def asd_difference_csv(files1, files2, **bounds):
+def asd_difference_csv(files1, files2, fmin=None, fmax=None, **bounds):
     """
     Compare two ASD measurements loaded from CSV files.
     
@@ -58,8 +47,44 @@ def asd_difference_csv(files1, files2, **bounds):
 
     f1, asd1 = read_combined_asd_csv(files1, **bounds)
     f2, asd2 = read_combined_asd_csv(files2, **bounds)
+  
+    return asd_difference(f1, asd1, f2, asd2, fmin=fmin, fmax=fmax)
 
-    return asd_difference(f1, asd1, f2, asd2, **bounds)
+
+def psd_difference(f1, asd1, f2, asd2, **bounds):
+    """Pointwise PSD difference from two ASDs (second minus first).
+
+    Units are (signal unit)^2/Hz when inputs are signal unit/sqrt(Hz).
+    For transfer-function magnitudes, this instead gives a squared-magnitude
+    difference, NOT a physical PSD.
+    """
+    f, x, y = align_spectra(f1, asd1, f2, asd2, **bounds)
+    return f, y**2 - x**2
+
+def psd_difference_csv(
+    files1,
+    files2,
+    fmin=None,
+    fmax=None,
+    **read_kwargs
+):
+    """Compute PSD2 - PSD1 from ASD CSV datasets."""
+
+    f1, asd1 = read_combined_asd_csv(
+        files1, **read_kwargs
+    )
+
+    f2, asd2 = read_combined_asd_csv(
+        files2, **read_kwargs
+    )
+
+    return psd_difference(
+        f1, asd1,
+        f2, asd2,
+        fmin=fmin,
+        fmax=fmax
+    )
+
 
 
 def asd_ratio(f1, asd1, f2, asd2, **bounds):
@@ -110,7 +135,7 @@ def asd_ratio(f1, asd1, f2, asd2, **bounds):
 
     return f, ratio
 
-def asd_ratio_csv(files1, files2, **bounds):
+def asd_ratio_csv(files1, files2, fmin=None, fmax=None, **bounds):
     """
     Compute the ratio between two ASD measurements loaded
     from CSV files.
@@ -144,7 +169,7 @@ def asd_ratio_csv(files1, files2, **bounds):
     f1, asd1 = read_combined_asd_csv(files1, **bounds)
     f2, asd2 = read_combined_asd_csv(files2, **bounds)
 
-    return asd_ratio(f1, asd1, f2, asd2, **bounds)
+    return asd_ratio(f1, asd1, f2, asd2, fmin=fmin, fmax=fmax)
 
 def cumulative_variance_difference(f1, asd1, f2, asd2, **bounds):
     """Cumulative integral of PSD2 - PSD1, using trapezoid integration.

@@ -58,7 +58,7 @@ def combine_horizontal_asd(f_x: np.ndarray, asd_x: np.ndarray,
     return f_common, asd_h
 
 
-def read_combined_asd_csv(files, fmin=None, fmax=None):
+def read_combined_asd_csv(files, fmin=None, fmax=None, *, frequency_col=0, asd_col=1, asd_cols=None, delimiter=",", skiprows=0):
     """
     Read and combine ASD measurements in quadrature.
 
@@ -106,19 +106,34 @@ def read_combined_asd_csv(files, fmin=None, fmax=None):
 
     spectra = []
 
+    if asd_cols is None:
+        asd_cols = (asd_col,)
+    else:
+        asd_cols = tuple(asd_cols)
+
+    if not asd_cols:
+        raise ValueError("At least one ASD column index must be specified.")
+
+    if len(set(asd_cols)) != len(asd_cols):
+        raise ValueError("ASD columns should be unique. Duplicate indices found.")
+
+    if frequency_col in asd_cols:
+        raise ValueError("Frequency column index cannot be the same as any ASD column index.")
+
     for file in files:
-        f, asd = read_asd_csv(file)
+        for col in asd_cols:
+            f, asd = read_asd_csv(file, delimiter=delimiter, skiprows=skiprows, frequency_col=frequency_col, asd_col=col)
+            
+            f = np.asarray(f, dtype=float)
+            asd = np.asarray(asd, dtype=float)
 
-        f = np.asarray(f, dtype=float)
-        asd = np.asarray(asd, dtype=float)
+            if not np.all(np.isfinite(asd)) or np.any(asd < 0):
+                raise ValueError(f"Invalid ASD values in {file}, column {col}")
 
-        if not np.all(np.isfinite(asd)) or np.any(asd < 0):
-            raise ValueError(f"Invalid ASD values in {file}")
+            # Reuse existing spectral cleaning and alignment.
+            f, asd, _ = align_spectra(f, asd, f, asd)
 
-        # Reuse existing spectral cleaning and alignment.
-        f, asd, _ = align_spectra(f, asd, f, asd)
-
-        spectra.append((f, asd))
+            spectra.append((f, asd))
 
     # Determine the common frequency range.
     lo = max(f[0] for f, _ in spectra)
