@@ -61,6 +61,91 @@ def asd_difference_csv(files1, files2, **bounds):
 
     return asd_difference(f1, asd1, f2, asd2, **bounds)
 
+
+def asd_ratio(f1, asd1, f2, asd2, **bounds):
+    """
+    Compute the ratio between two amplitude spectral densities.
+
+    Both spectra are aligned onto a common frequency grid
+    using linear interpolation without extrapolation.
+
+    Parameters
+    ----------
+    f1, f2 : array_like
+        Frequency arrays in Hz.
+
+    asd1 : array_like
+        Reference amplitude spectral density.
+
+    asd2 : array_like
+        Second amplitude spectral density, with the same
+        physical units as asd1.
+
+    fmin, fmax : float, optional
+        Frequency bounds in Hz.
+
+    Returns
+    -------
+    f : ndarray
+        Common frequency grid in Hz.
+
+    ratio : ndarray
+        Dimensionless spectral ratio ASD2 / ASD1.
+        Returns NaN wherever ASD1 is zero.
+    """
+
+    f, a1, a2 = align_spectra(
+        f1, asd1, f2, asd2, **bounds
+    )
+
+    if np.any(a1 < 0) or np.any(a2 < 0):
+        raise ValueError("ASD values must be non-negative.")
+
+    ratio = np.divide(
+        a2,
+        a1,
+        out=np.full_like(a1, np.nan, dtype=float),
+        where=(a1 > 0)
+    )
+
+    return f, ratio
+
+def asd_ratio_csv(files1, files2, **bounds):
+    """
+    Compute the ratio between two ASD measurements loaded
+    from CSV files.
+
+    Each measurement may consist of a single CSV file or
+    multiple CSV files representing orthogonal components.
+
+    Multiple components are combined in quadrature before
+    computing the ratio.
+
+    Parameters
+    ----------
+    files1 : str, PathLike, or sequence of paths
+        Reference measurement.
+
+    files2 : str, PathLike, or sequence of paths
+        Second measurement.
+
+    fmin, fmax : float, optional
+        Frequency bounds in Hz.
+
+    Returns
+    -------
+    f : ndarray
+        Common frequency grid in Hz.
+
+    ratio : ndarray
+        Dimensionless spectral ratio ASD2 / ASD1.
+    """
+
+    f1, asd1 = read_combined_asd_csv(files1, **bounds)
+    f2, asd2 = read_combined_asd_csv(files2, **bounds)
+
+    return asd_ratio(f1, asd1, f2, asd2, **bounds)
+
 def cumulative_variance_difference(f1, asd1, f2, asd2, **bounds):
     """Cumulative integral of PSD2 - PSD1, using trapezoid integration.
 
